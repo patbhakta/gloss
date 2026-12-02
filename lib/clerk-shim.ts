@@ -35,6 +35,7 @@ export async function authApi(): Promise<{ userId: string | null; conflict?: boo
   const fromHeader = hdrs.get("x-tenant-id")?.toLowerCase() ?? "";
   if (fromCookie && fromHeader && fromCookie !== fromHeader) return { userId: null, conflict: true };
   const t = fromHeader || fromCookie;
+  if (!t) return { userId: LOCAL_USER_ID }; // absent tenant = the owner on this tailnet-only box; an explicitly WRONG tenant still 401s below
   return { userId: LIMBICS.some((l) => l.id === t) ? t : null };
 }
 

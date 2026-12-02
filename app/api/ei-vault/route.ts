@@ -30,7 +30,7 @@ export async function POST() {
   const raw = await readFile(path.join(process.cwd(), "data/ei-vault.json"), "utf8");
   const points = JSON.parse(raw) as Datapoint[];
 
-  const existing = (await db().query("select id from articles where user_id = $1 and id = any($2)", [userId, points.map((p) => p.id)])) as unknown as { id: string }[];
+  const existing = (await db().query("select id from articles where user_id = $1 and id = any($2) and deleted = false", [userId, points.map((p) => p.id)])) as unknown as { id: string }[];
   const have = new Set(existing.map((r) => r.id));
   const fresh = points.filter((p) => !have.has(p.id));
 
