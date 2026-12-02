@@ -88,6 +88,10 @@ async function savePersonaConversation(userId: string, turns: PersonaTurn[]) {
  *  Pure greetings/social noise get a sub-100ms reply with no model call; the
  *  grounded writer lane is reserved for things actually worth a citation. */
 const SMALLTALK_RE = /^(?:yo+|hey+|heya|hi+|hiya+|hello+|howdy|sup|what'?s up|wassup|good (?:morning|afternoon|evening)|hey (?:there|you)|how (?:are|r) (?:you|u)|how(?:'s| is| about) it going|you (?:good|okay|ok|alright|there)|how you doin|wyd|what (?:are|r) (?:you|u) (?:up to|doing|up 2))[!?.,\s]*$/i;
+// Relaxed-citation class: mood check-ins stay on the grounded writer lane (they can hit
+// emotional-note gold like Rachel's 'love 0.95' reply) but a missing citation must not
+// fail validation — that made 'how's your day?' 503 after 3 attempts mid-demo (Dec 2).
+const MOOD_RE = /^(?:how'?s (?:ur|your|the) day|how was (?:ur|your) day|how have you been|how you been|feeling (?:ok|okay|good|alright|fine)|u? ?(?:feeling|doin|doing) (?:ok|okay|good|fine|alright)|you (?:feeling )?(?:ok|okay|alright|good)|are you (?:ok|okay|alright|good)|wbu|hbu|what'?s new|anything new|you (?:there|awake|good))[!?.,\s]*$/i;
 type Bank = Record<string, string[]>;
 const SMALLTALK: Bank = {
   chandler: [
@@ -149,7 +153,7 @@ export async function personaChat(userId: string, q: string) {
     console.info("persona-chat timing", JSON.stringify({ persona: userId, smalltalkMs: 0 }));
     return Response.json({ answer: reply, turns: next, sources: [] }, { headers: { "Cache-Control": "no-store" } });
   }
-  const social = /^(hey|hi|hello|hiya|howdy|good (morning|evening|afternoon))[!.,?\s]*$/i.test(q);
+  const social = MOOD_RE.test(q) || /^(hey|hi|hello|hiya|howdy|good (morning|evening|afternoon))[!.,?\s]*$/i.test(q);
   const sources: Source[] = [];
   if (!social) {
     const retrievalStarted = Date.now();
