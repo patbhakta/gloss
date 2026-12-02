@@ -84,12 +84,71 @@ async function savePersonaConversation(userId: string, turns: PersonaTurn[]) {
   );
 }
 
+/** Instant in-character smalltalk: a human doesn't "think" to answer "hey".
+ *  Pure greetings/social noise get a sub-100ms reply with no model call; the
+ *  grounded writer lane is reserved for things actually worth a citation. */
+const SMALLTALK_RE = /^(?:yo+|hey+|heya|hi+|hiya+|hello+|howdy|sup|what'?s up|wassup|good (?:morning|afternoon|evening)|hey (?:there|you)|how (?:are|r) (?:you|u)|how(?:'s| is| about) it going|you (?:good|okay|ok|alright|there)|how you doin|wyd|what (?:are|r) (?:you|u) (?:up to|doing|up 2))[!?.,\s]*$/i;
+type Bank = Record<string, string[]>;
+const SMALLTALK: Bank = {
+  chandler: [
+    "Hey. You caught me between comebacks. What's on your mind?",
+    "Hey Pat. I was just standing here. Not suspiciously. Okay — a little suspiciously.",
+    "Hi. Fair warning: I've been saving up sarcasm all day and you're my first customer.",
+    "Hey! Perfect timing — I just thought of something funny and needed someone to inflict it on.",
+  ],
+  monica: [
+    "Hi! Perfect timing — I just finished reorganizing something. What do you need?",
+    "Hey! I'm great. Everything's in its place. For now. What's up?",
+    "Hi Pat! I was just about to start something. Ask me anything.",
+    "Hey! You caught me in a rare un-busy moment. What are we talking about?",
+  ],
+  joey: [
+    "Hey Pat! I was just thinking about food. What's up?",
+    "Hey! You rang at a good time — I was doing nothing, and I'm great at it.",
+    "Hi! What are we talking about? And more importantly, is food involved?",
+    "Hey! I'm here, I'm comfortable, and I've got nothing but time. What do you need?",
+  ],
+  rachel: [
+    "Hi! Oh, perfect — I was getting a little bored. What's going on?",
+    "Hey! I'm good. Shopping-adjacent thoughts, but good. What's up?",
+    "Hi Pat! What are we talking about?",
+    "Hey! You caught me in a good mood. Don't waste it — what do you need?",
+  ],
+  phoebe: [
+    "Hey! I was just having a thought. It passed, but it was nice. What's up?",
+    "Hi! The universe said you'd message. It also said something about a sandwich. What do you need?",
+    "Hey Pat! I'm great — my aura's freshly vacuumed. What are we talking about?",
+    "Hi! Perfect timing, I was about to start humming. You saved everyone. What's up?",
+  ],
+  ross: [
+    "Hey! I'm good. Mildly invested in something unimportant, but good. What's up?",
+    "Hi Pat! I was just re-organizing my thoughts by geological era. What do you need?",
+    "Hey! Perfect timing — I've got a fact loaded and nowhere to fire it. What's on your mind?",
+    "Hi! I'm well. Reasonably. For a given value of well. What are we talking about?",
+  ],
+};
+function smalltalkReply(persona: string, conversation: PersonaTurn[]): string {
+  const bank = SMALLTALK[persona] ?? SMALLTALK.chandler;
+  const last = [...conversation].reverse().find(t => t.role === "assistant")?.content ?? "";
+  let reply = bank[Math.floor(Math.random() * bank.length)];
+  if (bank.length > 1 && reply === last) reply = bank[(bank.indexOf(reply) + 1) % bank.length];
+  return reply;
+}
+
 /** Uses the same shelf search and subscription writer as vault-chat. No raw-source fallback. */
 export async function personaChat(userId: string, q: string) {
   // This feature uses the existing subscription lane only; never silently buy a new API lane.
   if (!process.env.GLM_BASE_URL) return Response.json({ error: "Conversation writer is not configured." }, { status: 503 });
   if (!PERSONA_VOICES[userId]) return Response.json({ error: "Choose a persona." }, { status: 400 });
   const conversation = await getPersonaConversation(userId);
+  // Instant lane: pure smalltalk answers in milliseconds, no model call.
+  if (SMALLTALK_RE.test(q)) {
+    const reply = smalltalkReply(userId, conversation);
+    const next = [...conversation, { role: "user" as const, content: q }, { role: "assistant" as const, content: reply }];
+    await savePersonaConversation(userId, next);
+    console.info("persona-chat timing", JSON.stringify({ persona: userId, smalltalkMs: 0 }));
+    return Response.json({ answer: reply, turns: next, sources: [] }, { headers: { "Cache-Control": "no-store" } });
+  }
   const social = /^(hey|hi|hello|hiya|howdy|good (morning|evening|afternoon))[!.,?\s]*$/i.test(q);
   const sources: Source[] = [];
   if (!social) {
@@ -124,7 +183,7 @@ export async function personaChat(userId: string, q: string) {
       const text = redactPII(note.text).text.slice(0, Math.min(3000, remaining));
       if (!text) continue;
       sources.push({ number: sources.length + 1, id: note.articleId, blockId: `note:${note.id}`,
-        title: "Personal note", snippet: text });
+        title: `${PERSONA_VOICES[userId] ? userId[0].toUpperCase() + userId.slice(1) : "Reader"}’s note`, snippet: text });
       contextChars += text.length;
     }
 
