@@ -36,7 +36,15 @@ export async function authApi(): Promise<{ userId: string | null; conflict?: boo
   if (fromCookie && fromHeader && fromCookie !== fromHeader) return { userId: null, conflict: true };
   const t = fromHeader || fromCookie;
   if (!t) return { userId: LOCAL_USER_ID }; // absent tenant = the owner on this tailnet-only box; an explicitly WRONG tenant still 401s below
-  return { userId: LIMBICS.some((l) => l.id === t) ? t : null };
+  if (LIMBICS.some((l) => l.id === t)) return { userId: t };
+  // User-created limbics (Pat, Dec 2): resolve against the registry table.
+  // Dynamic import keeps the module-load graph acyclic.
+  try {
+    const { limbicExists } = await import("@/lib/limbic-registry");
+    return { userId: (await limbicExists(t)) ? t : null };
+  } catch {
+    return { userId: null };
+  }
 }
 
 export async function currentUser(): Promise<unknown> {
