@@ -3,7 +3,7 @@ import { searchTexts } from "@/lib/textsearch";
 import { redactPII } from "@/lib/guardrails";
 import { completeJSON, DEFAULT_MODEL } from "@/lib/together";
 import { limbicVoice } from "@/lib/limbic-registry";
-import { BUILTIN_BIBLES, renderBible, type Bible } from "@/lib/limbic-bible";
+import { BUILTIN_HANDBOOKS, renderHandbook, type Handbook } from "@/lib/limbic-handbook";
 
 export const PERSONA_VOICES: Record<string, string> = {
   chandler: "Chandler Bing: dry, self-deprecating wit, quick conversational rhythm; warmth behind the sarcasm. Never perform a transcript or describe actions.",
@@ -216,9 +216,9 @@ export async function personaChat(userId: string, q: string) {
   // Built-in personas or user-created limbics (limbic-registry) — same path.
   const voice = await limbicVoice(userId);
   if (!voice) return Response.json({ error: "Choose a persona." }, { status: 400 });
-  // THE BIBLE: the persona's own book (Pat, Dec 2) — the prompt is composed
-  // from it, never hand-written. Built-ins: git-versioned bibles; custom: DB.
-  const bible: Bible = BUILTIN_BIBLES[userId] ?? {
+  // THE HANDBOOK: the persona's own book (Pat, Dec 2) — the prompt is composed
+  // from it, never hand-written. Built-ins: git-versioned handbooks; custom: DB.
+  const handbook: Handbook = BUILTIN_HANDBOOKS[userId] ?? {
     identity: { name: userId[0].toUpperCase() + userId.slice(1), essence: voice },
     voice: { style: voice, examples: [] }, conduct: [], boundaries: [],
   };
@@ -323,7 +323,7 @@ export async function personaChat(userId: string, q: string) {
     }
     console.info("persona-chat web lane", JSON.stringify({ persona: userId, webMs, webSources: web.length }));
   }
-  const system = renderBible(bible, userId);
+  const system = renderHandbook(handbook, userId);
   const writerStarted = Date.now();
   const maxTokens = writerMaxTokens();
   for (let attempt = 0; attempt < 3; attempt++) {

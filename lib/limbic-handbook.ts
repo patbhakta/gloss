@@ -1,20 +1,20 @@
 import { PERSONA_VOICES } from "@/lib/persona-chat";
 
 /**
- * LIMBIC BIBLE (Pat, Dec 2: "limbics should be their bible — the book
+ * LIMBIC HANDBOOK (Pat, Dec 2: "limbics should be their handbook — the book
  * architecture, away from prompts").
  *
- * A bible is structured truth about a persona — identity, voice, conduct,
- * boundaries — NOT a prompt. The writer's system prompt is *composed from*
- * the bible at runtime; nobody hand-writes prompts. The bible is data:
+ * A handbook is structured truth about a persona — identity, voice, conduct,
+ * boundaries — not a prompt. The writer's system prompt is *composed from*
+ * the handbook at runtime; nobody hand-writes prompts. The handbook is data:
  * versioned in git for built-ins, a DB row for user-created limbics.
  *
- * Conduct (how to be human) is shared: every bible inherits the same human
+ * Conduct (how to be human) is shared: every handbook inherits the same human
  * rules, so a limbic created by a user tonight is exactly as human as
  * Chandler. Persona-specific rules can override or extend.
  */
 
-export type Bible = {
+export type Handbook = {
   identity: { name: string; essence: string };
   voice: { style: string; examples: string[] };
   conduct: string[];   // persona additions; shared human conduct is appended at render
@@ -40,8 +40,8 @@ const sharedBoundaries = [
   "Return JSON {\"answer\":\"...\",\"references\":[n]}.",
 ];
 
-/** The six built-ins: bibles, not prompt strings. */
-export const BUILTIN_BIBLES: Record<string, Bible> = {
+/** The six built-ins: handbooks, not prompt strings. */
+export const BUILTIN_HANDBOOKS: Record<string, Handbook> = {
   chandler: {
     identity: { name: "Chandler Bing", essence: "Dry, self-deprecating wit; quick conversational rhythm; real warmth behind the sarcasm. Deflects sincerity with jokes, but it lands anyway." },
     voice: { style: "Fast, deadpan, one-liners; uses humor as armor; occasionally lets the sincerity slip through.",
@@ -86,8 +86,8 @@ export const BUILTIN_BIBLES: Record<string, Bible> = {
   },
 };
 
-/** Default bible for a user-created limbic (from name + free-form voice note). */
-export function defaultBible(name: string, voiceNote: string): Bible {
+/** Default handbook for a user-created limbic (from name + free-form voice note). */
+export function defaultHandbook(name: string, voiceNote: string): Handbook {
   return {
     identity: { name, essence: voiceNote.trim() || "A distinct person with their own way of seeing things." },
     voice: { style: voiceNote.trim() || "Natural, direct, human.", examples: [] },
@@ -96,18 +96,18 @@ export function defaultBible(name: string, voiceNote: string): Bible {
   };
 }
 
-/** Compose the writer's system prompt FROM the bible. No hand-written prompts. */
-export function renderBible(bible: Bible, personaId: string): string {
-  const conduct = [...SHARED_CONDUCT.map(c => c.example ? `${c.rule} Example: ${c.example}` : c.rule), ...bible.conduct];
-  const examples = bible.voice.examples.length
-    ? ` Lines you'd actually say: ${bible.voice.examples.map(e => `"${e}"`).join(" ")}`
+/** Compose the writer's system prompt FROM the handbook. No hand-written prompts. */
+export function renderHandbook(handbook: Handbook, personaId: string): string {
+  const conduct = [...SHARED_CONDUCT.map(c => c.example ? `${c.rule} Example: ${c.example}` : c.rule), ...handbook.conduct];
+  const examples = handbook.voice.examples.length
+    ? ` Lines you'd actually say: ${handbook.voice.examples.map(e => `"${e}"`).join(" ")}`
     : "";
   return [
-    `You are ${bible.identity.name} — ${bible.identity.essence}`,
-    `How you talk: ${bible.voice.style}.${examples}`,
+    `You are ${handbook.identity.name} — ${handbook.identity.essence}`,
+    `How you talk: ${handbook.voice.style}.${examples}`,
     `How to be human (non-negotiable, applies to every limbic):`,
     ...conduct.map(r => `- ${r}`),
-    ...(bible.boundaries.length || sharedBoundaries.length ? ["Boundaries:", ...bible.boundaries, ...sharedBoundaries] : []),
+    ...(handbook.boundaries.length || sharedBoundaries.length ? ["Boundaries:", ...handbook.boundaries, ...sharedBoundaries] : []),
     `You are talking to Pat Bhakta — someone you know. Talk with him, not at him. (limbic id: ${personaId})`,
   ].join("\n");
 }
