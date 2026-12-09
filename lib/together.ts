@@ -208,7 +208,7 @@ export async function completeJSON<T>(req: {
   thinking?: boolean;
   /** Provider stop sequences: a second line of defence for transcript leaks. */
   stop?: string[];
-  /** Streams the call and logs time-to-first-content vs total under this label (latency work). */
+  /** Streams the call and logs time-to-first-content vs total under this label. Without thinking, it also sends reasoning_effort:"low". */
   timing?: string;
 }): Promise<{ ok: true; data: T; usage: Usage } | { ok: false; error: string }> {
   const model: ModelEntry = MODELS[req.model];
@@ -285,9 +285,10 @@ async function completeJSONStreamed<T>(
         temperature: 0.3,
         max_tokens: req.maxTokens ?? 1400,
         chat_template_kwargs: { enable_thinking: Boolean(req.thinking) },
-        // GLM ignores enable_thinking alone (see streamChat). Without this the writer
-        // spends its whole max_tokens budget reasoning and returns no content.
-        reasoning_effort: "low",
+        // GLM ignores enable_thinking alone (see streamChat). Without this a call that did not ask
+        // for thinking spends its whole max_tokens budget reasoning and returns no content. A call
+        // that asks for thinking (the brief's figure check) keeps its reasoning depth.
+        ...(req.thinking ? {} : { reasoning_effort: "low" }),
         response_format: { type: "json_object" },
         ...(req.stop?.length ? { stop: req.stop } : {}),
         messages: req.messages,

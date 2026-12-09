@@ -42,6 +42,7 @@ export async function classify(
     apiKey: opts.apiKey,
     signal: opts.signal,
     maxTokens: 220,
+    timing: "shelve",
     messages: [
       { role: "system", content: SYSTEM },
       { role: "user", content: lines.join("\n") },

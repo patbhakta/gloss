@@ -37,6 +37,7 @@ export async function POST(req: Request) {
     // model repeats the abstract. About 10 s instead of 3 on a 14k-token paper, and half a cent more. The thinking
     // spends from max_tokens (up to 7k on that paper), so the budget is generous.
     thinking: true,
+    timing: "brief",
     maxTokens: 16000,
     messages: [
       { role: "system", content: systemFor(doc) },

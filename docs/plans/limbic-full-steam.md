@@ -51,6 +51,12 @@ run must end with a commit or a one-line why-not.
    /attachments means, or to drop that clause of the law.
 7. SAME-FIX SWEEP: apply the reasoning_effort:"low" + streaming fix to `brief` and
    `shelve` callers (the latency root cause) — they still use the old path.
+   STATUS [~] (Dec 9): shelve is fully on the fix: live call, label "shelve", totalMs 2936,
+   ttftMs 1987, reasoning_effort low. brief: streaming + timing applied (label "brief", live output
+   correct), but reasoning_effort:"low" is NOT applied, on purpose: brief runs with thinking on
+   (its route comment says the figure check needs it). Live: total 44.5s, first content at 41s on a
+   two-paragraph text. OPEN for Pat: drop thinking from brief (fast, less checked) or keep it (slow).
+   The change in lib/together.ts sends reasoning_effort:"low" only when thinking is off.
 
 ## Rules
 - Work only in /root/repos/gloss-beta (branch feat/limbic-full-steam from feat/limbic-ux).
@@ -79,6 +85,9 @@ run must end with a commit or a one-line why-not.
   tombstoned): a photo from /library, an audio clip from /media/ei, and a video from /media/chandler,
   all checked in headless Chromium. Not verified: any /attachments/* path (none exists in the repo or
   its history) and XHTML import (none exists; text arrives as HTML or Markdown). Verdict [~], open.
+- **7. Same-fix sweep (Dec 9).** `shelve` now streams with the writer's fix (reasoning_effort low;
+  live 2.9 s, first content 2.0 s). `brief` got the streaming and timing but keeps its deliberate
+  thinking, so no reasoning_effort; its live time is 44.5 s, and that trade-off is Pat's call. Verdict [~].
 - **3. Limbic switching (Dec 9).** Kept as built. Live: the limbic list comes from /api/limbics,
   the shelf follows the `limbic` cookie (Pat 12 texts, Chandler 1640), the avatar menu writes the
   /persona picker's cookie and reloads /library, and "Talk" reaches /persona. Verdict [x]; a
