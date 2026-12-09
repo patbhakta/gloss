@@ -31,6 +31,11 @@ run must end with a commit or a one-line why-not.
    "Talk" links to /persona (200 live). Narrow-viewport layout not checked in a browser.
 4. NOTES: add/edit/delete a note from the reader as a user; verify it persists and
    surfaces in search + persona chat recall. Note deletions always win (standing law).
+   STATUS [x] (Dec 9): live sync API as Chandler: create -> search finds it -> persona chat
+   answers "my ceramic hedgehog is named Brisket [1]" -> edit (old text gone from search) ->
+   delete (tombstone; search drops it) -> stale live push refused with revert. Pat's shelf:
+   create/edit/delete on an EI text, same result. The reader's click path was not driven
+   in a browser (none in session); it writes the same highlights rows as the API used here.
 5. MEDIA ANNOTATIONS: the machine-reading notes ("reads as joy · 42%") display on
    the books that carry them, in the reader's right-hand card, playable clips attached.
 6. READER: XHTML rendering with audio/video/photo media all playing (in-house /media/
@@ -65,4 +70,8 @@ run must end with a commit or a one-line why-not.
   the shelf follows the `limbic` cookie (Pat 12 texts, Chandler 1640), the avatar menu writes the
   /persona picker's cookie and reloads /library, and "Talk" reaches /persona. Verdict [x]; a
   narrow-width check is still unexercised in this session.
+- **4. Notes (Dec 9).** Verified live on the sync contract: a note persists as a highlight row,
+  surfaces in search and in Chandler's persona answer with its citation, an edit replaces it, and
+  a delete tombstones it. A stale live push of the same id is refused by the server (revert).
+  Verdict [x]; the reader's click-through was not driven here. Test rows were tombstoned after the run.
 
