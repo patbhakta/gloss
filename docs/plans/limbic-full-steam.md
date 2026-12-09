@@ -43,6 +43,12 @@ run must end with a commit or a one-line why-not.
    one .note-card, audio src /media/ei/dia361_utt9.mp3 (served audio/mpeg). 12/12 Pat EI texts carry a reading.
 6. READER: XHTML rendering with audio/video/photo media all playing (in-house /media/
    links and /attachments/*) — the standing law. Verify one of each type end-to-end.
+   STATUS [~] (Dec 9): verified end-to-end in headless Chromium with a temporary probe text
+   (tombstoned after): photo /library/covers/karpathy-sw2.webp loads (768px); audio
+   /media/ei/dia361_utt9.mp3 plays (currentTime 1.46 of 4.52); video /media/chandler/fertility-wait.mp4
+   plays to its end. OPEN: no /attachments/* path exists anywhere in the repo or git history, and
+   there is no XHTML/EPUB import path (text comes in as HTML or Markdown). Needs Pat to say what
+   /attachments means, or to drop that clause of the law.
 7. SAME-FIX SWEEP: apply the reasoning_effort:"low" + streaming fix to `brief` and
    `shelve` callers (the latency root cause) — they still use the old path.
 
@@ -69,6 +75,10 @@ run must end with a commit or a one-line why-not.
   and the DB for all seven limbics: every live text (books and scenes) has a dominant feeling,
   so the feeling buckets, lane chips and Color arrangement all read the same data. No code change;
   verdict [x], with the browser click-through still unexercised in this session.
+- **6. Reader media (Dec 9).** One of each in-house type plays on a temporary probe text (since
+  tombstoned): a photo from /library, an audio clip from /media/ei, and a video from /media/chandler,
+  all checked in headless Chromium. Not verified: any /attachments/* path (none exists in the repo or
+  its history) and XHTML import (none exists; text arrives as HTML or Markdown). Verdict [~], open.
 - **3. Limbic switching (Dec 9).** Kept as built. Live: the limbic list comes from /api/limbics,
   the shelf follows the `limbic` cookie (Pat 12 texts, Chandler 1640), the avatar menu writes the
   /persona picker's cookie and reloads /library, and "Talk" reaches /persona. Verdict [x]; a
