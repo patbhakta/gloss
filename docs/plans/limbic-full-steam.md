@@ -25,6 +25,10 @@ run must end with a commit or a one-line why-not.
    pat) has emotions on 100% of live rows; vocabulary is the 14-word list only. No code change.
    Chip click-through not driven in a browser (none in session); filter logic read against the same data.
 3. LIMBIC SWITCHING (built today, keep): avatar menu swaps shelf + Talk action.
+   STATUS [x] (Dec 9): live /api/limbics lists all limbics; the shelf follows the limbic
+   cookie on the live API (limbic=pat → 12 texts, limbic=chandler → 1640); the avatar menu sets
+   the same cookie the /persona picker uses and reloads /library (components/account/Account.tsx);
+   "Talk" links to /persona (200 live). Narrow-viewport layout not checked in a browser.
 4. NOTES: add/edit/delete a note from the reader as a user; verify it persists and
    surfaces in search + persona chat recall. Note deletions always win (standing law).
 5. MEDIA ANNOTATIONS: the machine-reading notes ("reads as joy · 42%") display on
@@ -57,4 +61,8 @@ run must end with a commit or a one-line why-not.
   and the DB for all seven limbics: every live text (books and scenes) has a dominant feeling,
   so the feeling buckets, lane chips and Color arrangement all read the same data. No code change;
   verdict [x], with the browser click-through still unexercised in this session.
+- **3. Limbic switching (Dec 9).** Kept as built. Live: the limbic list comes from /api/limbics,
+  the shelf follows the `limbic` cookie (Pat 12 texts, Chandler 1640), the avatar menu writes the
+  /persona picker's cookie and reloads /library, and "Talk" reaches /persona. Verdict [x]; a
+  narrow-width check is still unexercised in this session.
 
