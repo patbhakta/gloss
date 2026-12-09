@@ -73,7 +73,7 @@ export function Today({ onClose }: { onClose: () => void }) {
     <div className="ob-stage" role="dialog" aria-modal aria-label="Today, from your highlights">
       <div className="ob-backdrop" onClick={onClose} />
       <div className="absolute inset-0 flex items-center justify-center p-4">
-        <div className="relative flex w-full max-w-[620px] flex-col gap-4">
+        <div className="lib-review relative flex w-full max-w-[620px] flex-col gap-4">
           <p className="flex items-center justify-between text-[13px] text-ink-3">
             <span>
               Today, from your highlights
@@ -87,7 +87,7 @@ export function Today({ onClose }: { onClose: () => void }) {
           {pick && src ? (
             <div key={pick.id} className="desk-tile is-review">
               <Link href={`/read/${pick.articleId}?hl=${pick.id}`} className="group flex min-w-0 flex-1 flex-col">
-                <blockquote className="line-clamp-3 font-serif text-[19px] leading-[1.45] text-ink [font-variation-settings:'opsz'_24]">
+                <blockquote className="font-serif text-[19px] leading-[1.45] text-ink [font-variation-settings:'opsz'_24]">
                   <span className="m-hl" data-c={pick.color && pick.color !== "yellow" ? pick.color : undefined}>
                     {pick.anchor.quote.trim()}
                   </span>

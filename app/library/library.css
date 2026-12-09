@@ -2114,3 +2114,14 @@ button.starter-card:active {
   transform: translateX(-50%);
   line-height: 1;
 }
+
+/* ---------- the Today review, laid over the shelf ---------- */
+
+/* The landing desk fixes every tile's height; over the shelf the review card
+   takes the room the line and its note need, scrolling only past a screenful. */
+.lib-review .desk-tile.is-review {
+  height: auto;
+  min-height: 124px;
+  max-height: min(72dvh, 520px);
+  overflow-y: auto;
+}
