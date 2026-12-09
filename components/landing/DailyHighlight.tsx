@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useMemo, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import { tidyTitle } from "@/lib/article";
-import { DAILY, keepInRotation, retire, todaysReview } from "@/lib/review";
+import { DAILY, keepInRotation, quoteOf, retire, todaysReview } from "@/lib/review";
 import { SAMPLES } from "@/lib/samples";
 import { useStore } from "@/lib/store";
 import { Desk, DeskLink } from "./Desk";
