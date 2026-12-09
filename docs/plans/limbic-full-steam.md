@@ -18,6 +18,12 @@ run must end with a commit or a one-line why-not.
    new CSS served; visual confirmation on the shelf still needs a browser pass (none in this session).
 2. EMOTION SORT/COLOR end-to-end: chips filter, Arrange-by-Color uses dominant
    emotion, feeling buckets work for books AND scenes on all limbics.
+   STATUS [x] (Dec 9): live /api/sync for Chandler (1640 live rows) — 1640/1640 have a
+   dominant emotion, feeling buckets sum to 1640 (playful 591, anxious 382, tender 367, ...),
+   lane chip counts match the lanes, Color sort orders by dominant-emotion cloth (angry red
+   first, lonely grey last). DB: every limbic (ross, monica, phoebe, joey, rachel, chandler,
+   pat) has emotions on 100% of live rows; vocabulary is the 14-word list only. No code change.
+   Chip click-through not driven in a browser (none in session); filter logic read against the same data.
 3. LIMBIC SWITCHING (built today, keep): avatar menu swaps shelf + Talk action.
 4. NOTES: add/edit/delete a note from the reader as a user; verify it persists and
    surfaces in search + persona chat recall. Note deletions always win (standing law).
@@ -47,4 +53,8 @@ run must end with a commit or a one-line why-not.
   `lib/library.ts`, kept out of the classifier list), topics without bundled art show their cloth
   with their emoji, and feeling-bucketed unsorted texts show their feeling's cloth. Verdict:
   fixed in code, [~] pending a visual pass in a browser.
+- **2. Emotion sort/colour end-to-end (Dec 9).** Verified against the live sync API for Chandler
+  and the DB for all seven limbics: every live text (books and scenes) has a dominant feeling,
+  so the feeling buckets, lane chips and Color arrangement all read the same data. No code change;
+  verdict [x], with the browser click-through still unexercised in this session.
 
