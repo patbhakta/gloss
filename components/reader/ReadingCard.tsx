@@ -2,7 +2,6 @@
 
 /** A reading from the vaults: "Voice reading (prosody): sadness 0.44, joy 0.21, …" */
 const PROSODY = /^Voice reading \(prosody\):\s*(.+)$/;
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** The clip that belongs to a block, from the live article DOM. */
 export function clipSrcFor(blockId?: string): string | undefined {
@@ -45,7 +44,7 @@ export function ReadingCard({ note, clipSrc }: { note: string; clipSrc?: string 
         <span className="note-card-kicker">Voice reading</span>
         {rows[0] && (
           <span className="note-card-top">
-            {cap(rows[0].label)} <b>{Math.round(rows[0].value * 100)}%</b>
+            reads as <b>{rows[0].label}</b> · {Math.round(rows[0].value * 100)}%
           </span>
         )}
       </span>

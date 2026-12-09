@@ -38,6 +38,9 @@ run must end with a commit or a one-line why-not.
    in a browser (none in session); it writes the same highlights rows as the API used here.
 5. MEDIA ANNOTATIONS: the machine-reading notes ("reads as joy · 42%") display on
    the books that carry them, in the reader's right-hand card, playable clips attached.
+   STATUS [x] (Dec 9): the reader's right-hand card now reads "reads as amusement · 69%" with
+   its bars and the clip attached. Verified in headless Chromium on /read/ei-dia361_utt9 as Pat:
+   one .note-card, audio src /media/ei/dia361_utt9.mp3 (served audio/mpeg). 12/12 Pat EI texts carry a reading.
 6. READER: XHTML rendering with audio/video/photo media all playing (in-house /media/
    links and /attachments/*) — the standing law. Verify one of each type end-to-end.
 7. SAME-FIX SWEEP: apply the reasoning_effort:"low" + streaming fix to `brief` and
