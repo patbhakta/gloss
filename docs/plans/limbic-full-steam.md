@@ -96,4 +96,7 @@ run must end with a commit or a one-line why-not.
   surfaces in search and in Chandler's persona answer with its citation, an edit replaces it, and
   a delete tombstones it. A stale live push of the same id is refused by the server (revert).
   Verdict [x]; the reader's click-through was not driven here. Test rows were tombstoned after the run.
-
+- **5. Media annotations (Dec 9).** The reader's right-hand card now reads "reads as amusement · 69%"
+  (was "Amusement 69%"), with its bars and the clip attached. All 12 of Pat's EI texts carry a reading.
+  Verified in headless Chromium on /read/ei-dia361_utt9: one card, playable audio from /media/ei.
+  Verdict [x]. Commit 616ed7f.
