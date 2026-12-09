@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useMemo, useRef, useState, ViewTransition } from "react";
-import { fmtMinutes, groupOf, lookOf, type Book, type Sort, type TagKey, type TopicKey } from "@/lib/library";
+import { FEELING_KEY, fmtMinutes, groupOf, lookOf, type Book, type Sort, type TagKey, type TopicKey } from "@/lib/library";
 import { Glyph, Spine } from "./Book";
 
 const PAD = 28;
@@ -203,7 +203,8 @@ export function Shelf({
             <span className="plank-n">{l.count}</span>
           </>
         );
-        return onLabel ? (
+        // A feeling bucket is a label, not a topic: it opens nothing.
+        return onLabel && !l.key.startsWith(FEELING_KEY) ? (
           <button key={`${sort}-${l.key}`} type="button" className="plank-label" style={style} onClick={() => onLabel(l.key)} data-tip={`Open ${l.label}`}>
             {body}
           </button>

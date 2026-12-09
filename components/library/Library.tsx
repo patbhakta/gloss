@@ -7,7 +7,7 @@ import { TopBar } from "@/components/ui/TopBar";
 import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
 import { SAMPLE_SHELF } from "@/lib/classics";
-import { EMOTIONS, emotionLabel, SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicMeta, topicOf, customTopic, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
+import { dominantEmotion, EMOTIONS, emotionLabel, SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicMeta, topicOf, customTopic, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 import { hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLES } from "@/lib/samples";
 import { applySettings } from "@/lib/settings";
@@ -154,6 +154,7 @@ export function Library() {
       dek: x.dek,
       tags: x.tags ?? [],
       emotions: x.emotions ?? [],
+      emotion: dominantEmotion(x.emotions),
       favorite: Boolean(x.favorite),
       pct: read(x.id),
       highlights: marks(x.id),

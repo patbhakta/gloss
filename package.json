@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start --port 3100",
     "lint": "tsc --noEmit",
-    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs"
+    "db:migrate": "node --env-file-if-exists=.env.local scripts/migrate.mjs",
+    "emotions:normalize": "node --env-file-if-exists=.env.local scripts/backfill-emotions.mjs normalize",
+    "emotions:backfill": "node --env-file-if-exists=.env.local scripts/backfill-emotions.mjs backfill"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.9.13",

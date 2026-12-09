@@ -124,6 +124,8 @@ export type Book = {
   tags: string[];
   /** Emotional bookshelf lanes assigned by the annotation pass. */
   emotions: string[];
+  /** The dominant emotion (the first lane): spine colour, and the Unsorted buckets. */
+  emotion?: EmotionKey;
   favorite: boolean;
   /** 0 to 1. */
   pct: number;
@@ -200,13 +202,14 @@ function hueOf(hex: string) {
 
 const looks = new Map<string, Look>();
 
-export function lookOf(b: Pick<Book, "id" | "topic" | "minutes">): Look {
+export function lookOf(b: Pick<Book, "id" | "topic" | "minutes" | "emotion">): Look {
   const minutes = Number.isFinite(b.minutes) && b.minutes > 0 ? b.minutes : 1;
-  const key = `${b.id}:${b.topic}:${minutes}`;
+  const key = `${b.id}:${b.topic}:${b.emotion ?? ""}:${minutes}`;
   const hit = looks.get(key);
   if (hit) return hit;
   const r = rng(hash(b.id));
-  const shades = topicMeta(b.topic).shades;
+  // A text with a dominant emotion wears that feeling's cloth; the rest wear their topic's.
+  const shades = b.emotion ? EMOTION_CLOTH[b.emotion] : topicMeta(b.topic).shades;
   // Mostly the base and deep cloths; the light and pale ones now and then, for rhythm.
   const pick = r();
   const color = shades[pick < 0.38 ? 0 : pick < 0.7 ? 2 : pick < 0.88 ? 1 : 3];
@@ -242,18 +245,25 @@ export const SORTS: { key: Sort; label: string }[] = [
 
 const TOPIC_ORDER = Object.fromEntries(TOPICS.map((t, i) => [t.key, i])) as Record<TopicKey, number>;
 
+/** Unsorted texts with a feeling sit in that feeling's bucket, in EMOTIONS order; the rest last. */
+const feelingOrd = (b: Book) => (b.topic !== "unsorted" || !b.emotion ? EMOTIONS.length : EMOTIONS.indexOf(b.emotion));
+
 export function sortBooks(books: Book[], sort: Sort): Book[] {
   const by = [...books];
   const ord = (k: string) => (k in TOPIC_ORDER ? TOPIC_ORDER[k] : TOPICS.length);
-  if (sort === "topic") by.sort((a, b) => ord(a.topic) - ord(b.topic) || a.added - b.added);
+  if (sort === "topic") by.sort((a, b) => ord(a.topic) - ord(b.topic) || feelingOrd(a) - feelingOrd(b) || a.added - b.added);
   if (sort === "recent") by.sort((a, b) => b.added - a.added);
   if (sort === "color") by.sort((a, b) => lookOf(a).hue - lookOf(b).hue || lookOf(a).h - lookOf(b).h);
   if (sort === "length") by.sort((a, b) => a.minutes - b.minutes);
   return by;
 }
 
+/** Shelf-run keys that are feelings, not topics: they open nothing when clicked. */
+export const FEELING_KEY = "feeling:";
+
 /** The label on the shelf under the first book of each run: a topic, a month or a length. */
 export function groupOf(b: Book, sort: Sort): { key: string; label: string; icon?: TopicKey | TagKey; emoji?: string } | null {
+  if (sort === "topic" && b.topic === "unsorted" && b.emotion) return { key: `${FEELING_KEY}${b.emotion}`, label: emotionLabel(b.emotion) };
   if (sort === "topic") { const t = topicMeta(b.topic); return { key: b.topic, label: t.name, icon: t.emoji ? undefined : b.topic, emoji: t.emoji }; }
   if (sort === "recent") {
     const label = new Date(b.added).toLocaleDateString("en-GB", { month: "long", year: "numeric" });
@@ -309,6 +319,27 @@ export const EMOTIONS = [
 ] as const;
 export type EmotionKey = (typeof EMOTIONS)[number];
 export const emotionLabel = (key: string) => key.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+
+/** Each feeling's cloth, as a topic has its own: [base, light, deep, pale], derived from one colour. */
+const tint = (hex: string, toward: number, t: number) => {
+  const n = parseInt(hex.slice(1), 16);
+  return "#" + [(n >> 16) & 255, (n >> 8) & 255, n & 255]
+    .map((v) => Math.round(v + (toward - v) * t).toString(16).padStart(2, "0")).join("");
+};
+const cloth = (base: string): Topic["shades"] => [base, tint(base, 255, 0.18), tint(base, 0, 0.28), tint(base, 255, 0.55)];
+const FEELING_BASE: Record<EmotionKey, string> = {
+  joyful: "#d9a21f", playful: "#e0743a", hopeful: "#4f9e6a", tender: "#c96a8e",
+  peaceful: "#6f9f8a", curious: "#2f9ab0", inspired: "#3d6fc4", nostalgic: "#a0703a",
+  reflective: "#7a6a4a", bittersweet: "#9a5a7a", anxious: "#7d5fb0", sad: "#2f4a6e",
+  angry: "#b03a2e", lonely: "#6b7480",
+};
+export const EMOTION_CLOTH = Object.fromEntries(
+  EMOTIONS.map((e) => [e, cloth(FEELING_BASE[e])])
+) as Record<EmotionKey, Topic["shades"]>;
+
+/** The dominant emotion of a text: its first lane that is on the list. */
+export const dominantEmotion = (emotions: readonly string[] | undefined): EmotionKey | undefined =>
+  emotions?.find((e): e is EmotionKey => (EMOTIONS as readonly string[]).includes(e));
 
 /** Tags: a few short lowercase words, never the topic's own name. */
 export function cleanTags(v: unknown, topic: string): string[] {
