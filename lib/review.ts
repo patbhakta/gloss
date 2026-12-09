@@ -17,8 +17,11 @@ const startOfDay = (t = Date.now()) => {
   return d.getTime();
 };
 
+/** A highlight's words: in the anchor for hand marks, at the top for agent ones. */
+export const quoteOf = (h: Highlight) => (h.anchor?.quote ?? h.quote ?? "").trim();
+
 /** A line with some substance reads better than a single marked word. */
-const weight = (h: Highlight) => (h.anchor.quote.trim().split(/\s+/).length >= 6 ? 0 : 1);
+const weight = (h: Highlight) => (quoteOf(h).split(/\s+/).length >= 6 ? 0 : 1);
 
 /** Today's highlights still to see, and how many were already seen today. */
 export function todaysReview(all: Highlight[], now = Date.now()): { deck: Highlight[]; done: number } {

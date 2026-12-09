@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { tidyTitle } from "@/lib/article";
-import { DAILY, keepInRotation, retire, todaysReview } from "@/lib/review";
+import { DAILY, keepInRotation, quoteOf, retire, todaysReview } from "@/lib/review";
 import { useStore } from "@/lib/store";
 
 /**
@@ -89,7 +89,7 @@ export function Today({ onClose }: { onClose: () => void }) {
               <Link href={`/read/${pick.articleId}?hl=${pick.id}`} className="group flex min-w-0 flex-1 flex-col">
                 <blockquote className="font-serif text-[19px] leading-[1.45] text-ink [font-variation-settings:'opsz'_24]">
                   <span className="m-hl" data-c={pick.color && pick.color !== "yellow" ? pick.color : undefined}>
-                    {pick.anchor.quote.trim()}
+                    {quoteOf(pick)}
                   </span>
                 </blockquote>
                 {pick.note && <p className="mt-1.5 text-[13.5px] text-ink-2">{pick.note}</p>}

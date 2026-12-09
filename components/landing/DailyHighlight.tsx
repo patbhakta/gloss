@@ -51,7 +51,7 @@ export function DailyHighlight({ foot }: { foot?: ReactNode }) {
         <Link href={`/read/${pick.articleId}?hl=${pick.id}`} className="group flex min-w-0 flex-1 flex-col">
           <blockquote className="line-clamp-2 font-serif text-[18px] leading-[1.45] text-ink [font-variation-settings:'opsz'_24]">
             <span className="m-hl" data-c={pick.color && pick.color !== "yellow" ? pick.color : undefined}>
-              {pick.anchor.quote.trim()}
+            {quoteOf(pick)}
             </span>
           </blockquote>
           {pick.note && <p className="mt-1.5 truncate text-[13.5px] text-ink-2">{pick.note}</p>}
