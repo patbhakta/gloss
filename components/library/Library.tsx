@@ -7,7 +7,7 @@ import { TopBar } from "@/components/ui/TopBar";
 import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
 import { SAMPLE_SHELF } from "@/lib/classics";
-import { dominantEmotion, EMOTIONS, emotionLabel, SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicMeta, topicOf, customTopic, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
+import { dominantEmotion, EMOTIONS, emotionLabel, SHELF_TOPICS, SORTS, sortBooks, TAGS, TOPIC, TOPICS, topicMeta, topicOf, customTopic, type Book, type Sort, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 import { hideSample, useLibraryPrefs } from "@/lib/library-prefs";
 import { SAMPLES } from "@/lib/samples";
 import { applySettings } from "@/lib/settings";
@@ -235,7 +235,7 @@ function editsWithin(a: string, b: string, budget: number): boolean {
   const topics = useMemo(
     () => {
       const customKeys = [...new Set(books.map((b) => b.topic))].filter((k) => !(k in TOPIC) && k !== "unsorted");
-      const all = [...TOPICS, ...customKeys.map(customTopic)];
+      const all = [...TOPICS, ...SHELF_TOPICS, ...customKeys.map(customTopic)];
       return all.map((t) => ({ topic: t, books: books.filter((b) => b.topic === t.key).sort((a, b) => b.added - a.added) })).filter((x) => x.books.length);
     },
     [books]

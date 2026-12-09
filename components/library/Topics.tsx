@@ -1,8 +1,8 @@
 "use client";
 
 import { ViewTransition } from "react";
-import { fmtMinutes, lookOf, topicArtSrc, type Book, type Topic } from "@/lib/library";
-import { Cover, Glyph } from "./Book";
+import { fmtMinutes, hasTopicArt, lookOf, topicArtSrc, type Book, type Topic } from "@/lib/library";
+import { Cover, Glyph, TopicCloth } from "./Book";
 
 const hours = (books: Book[]) => fmtMinutes(books.reduce((n, b) => n + b.minutes, 0));
 
@@ -20,8 +20,12 @@ export function TopicGrid({ topics, onPick }: { topics: { topic: Topic; books: B
         >
           <ViewTransition name={`topic-art-${t.key}`} share="lib-morph" default="none">
             <div className="topic-card-art">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={topicArtSrc(t.key)} alt="" decoding="async" draggable={false} />
+              {hasTopicArt(t.key) ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={topicArtSrc(t.key)} alt="" decoding="async" draggable={false} />
+              ) : (
+                <TopicCloth topic={t.key} />
+              )}
             </div>
           </ViewTransition>
           <div className="relative flex items-end justify-between gap-4 px-5 pb-1 pt-4">

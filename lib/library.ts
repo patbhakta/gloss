@@ -88,7 +88,16 @@ export const TOPICS: Topic[] = [
   { key: "unsorted", name: "Unsorted", shades: ["#5d5a55", "#7b776f", "#3f3d39", "#aaa59b"], inks: "warm grey and charcoal", hint: "", blurb: "Not shelved yet. Gloss sorts new texts as they arrive." },
 ];
 
-export const TOPIC = Object.fromEntries(TOPICS.map((t) => [t.key, t])) as Record<string, Topic>;
+/**
+ * Shelf topics a text lands in by its source, not by the classifier: they are
+ * looked up like any topic (spine, emoji, cloth) but are never offered to the
+ * model or to the MCP topic enum.
+ */
+export const SHELF_TOPICS: Topic[] = [
+  { key: "emotional-intelligence", name: "Emotional intelligence", emoji: "🎙️", shades: ["#4a5a6e", "#66788f", "#33404f", "#9fb0c4"], inks: "slate blue and pale steel", hint: "", blurb: "How emotion sounds: the baseline readings every limbic starts from." },
+];
+
+export const TOPIC = Object.fromEntries([...TOPICS, ...SHELF_TOPICS].map((t) => [t.key, t])) as Record<string, Topic>;
 export const isTopic = (v: unknown): v is TopicKey => typeof v === "string" && (TOPIC[v] !== undefined || isCustomTopic(v));
 /** A reader-made topic: any lowercase slug with a dash, e.g. "friends-moments". */
 export const isCustomTopic = (v: unknown): v is string =>
@@ -229,8 +238,10 @@ export function lookOf(b: Pick<Book, "id" | "topic" | "minutes" | "emotion">): L
 
 /* ---------- pictures ---------- */
 
-export const topicArtSrc = (k: TopicKey) => `/library/topics/${TOPIC[k] ? k : "unsorted"}.webp`;
-export const iconSrc = (k: TopicKey | TagKey) => `/library/icons/${TOPIC[k] || TAGS.find((t) => t.key === k) ? k : "unsorted"}.webp`;
+/** A topic with a bundled picture and clay icon. Emoji topics and reader-made ones have none: they wear their cloth and emoji instead. */
+export const hasTopicArt = (k: string): boolean => TOPICS.some((t) => t.key === k && !t.emoji);
+export const topicArtSrc = (k: TopicKey) => `/library/topics/${hasTopicArt(k) ? k : "unsorted"}.webp`;
+export const iconSrc = (k: TopicKey | TagKey) => `/library/icons/${hasTopicArt(k) || TAGS.find((t) => t.key === k) ? k : "unsorted"}.webp`;
 
 /* ---------- shelving ---------- */
 
@@ -243,7 +254,7 @@ export const SORTS: { key: Sort; label: string }[] = [
   { key: "length", label: "Length" },
 ];
 
-const TOPIC_ORDER = Object.fromEntries(TOPICS.map((t, i) => [t.key, i])) as Record<TopicKey, number>;
+const TOPIC_ORDER = Object.fromEntries([...TOPICS, ...SHELF_TOPICS].map((t, i) => [t.key, i])) as Record<TopicKey, number>;
 
 /** Unsorted texts with a feeling sit in that feeling's bucket, in EMOTIONS order; the rest last. */
 const feelingOrd = (b: Book) => (b.topic !== "unsorted" || !b.emotion ? EMOTIONS.length : EMOTIONS.indexOf(b.emotion));

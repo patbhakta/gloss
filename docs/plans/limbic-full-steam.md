@@ -1,0 +1,50 @@
+# Limbic full-steam catch-up (Pat's feature list — Dec 9)
+
+Pat's verdict: "we took dozens of steps back." The target state is EVERYTHING below
+working on beta.huible.com, each feature committed AND pushed separately as it lands,
+with this doc updated as the record. Commits every 30-60 minutes (Pat's law); any
+run must end with a commit or a one-line why-not.
+
+## Feature checklist (verify each on the LIVE app; fix whatever fails)
+
+1. SPINE ICONS + PAINTED COVERS: every book on every limbic's shelf shows its clay
+   glyph / spine emoji / painted cover (code exists: Glyph, spine-emoji, lookOf).
+   Investigate why EI books render as plain beige scan thumbnails and fix so the
+   shelf looks like the designed bookshelf (distinct colors per topic/emotion).
+   STATUS [~] (Dec 9): root cause found — "emotional-intelligence" was not a registered
+   topic, so its 12 books fell back to the unsorted beige plate and had no spine emoji. Fixed:
+   EI registered as a shelf topic (spine 🎙️, cloth), topics without bundled art wear their
+   cloth, feeling-bucketed unsorted texts wear their feeling's cloth. Live: build + restart OK,
+   new CSS served; visual confirmation on the shelf still needs a browser pass (none in this session).
+2. EMOTION SORT/COLOR end-to-end: chips filter, Arrange-by-Color uses dominant
+   emotion, feeling buckets work for books AND scenes on all limbics.
+3. LIMBIC SWITCHING (built today, keep): avatar menu swaps shelf + Talk action.
+4. NOTES: add/edit/delete a note from the reader as a user; verify it persists and
+   surfaces in search + persona chat recall. Note deletions always win (standing law).
+5. MEDIA ANNOTATIONS: the machine-reading notes ("reads as joy · 42%") display on
+   the books that carry them, in the reader's right-hand card, playable clips attached.
+6. READER: XHTML rendering with audio/video/photo media all playing (in-house /media/
+   links and /attachments/*) — the standing law. Verify one of each type end-to-end.
+7. SAME-FIX SWEEP: apply the reasoning_effort:"low" + streaming fix to `brief` and
+   `shelve` callers (the latency root cause) — they still use the old path.
+
+## Rules
+- Work only in /root/repos/gloss-beta (branch feat/limbic-full-steam from feat/limbic-ux).
+- Push EVERY commit to origin as it lands: `git push origin HEAD` via the HTTPS remote
+  with the token from `ssh root@100.101.235.117 gh auth token` (never print the token).
+- GLM only. Production instance /root/repos/gloss and ports 8204 untouched.
+- Each feature: implement -> verify on the live built app (build + restart gloss-beta
+  is allowed: `systemctl restart gloss-beta` after `npm run build`) -> commit -> push
+  -> update this checklist in the same commit (mark [x] with one line of evidence).
+- Doc record: append a dated one-paragraph entry per feature under
+  docs/plans/limbic-full-steam.md "## Landed" — commit messages carry the detail.
+
+## Landed
+
+- **1. Spine icons + painted covers (Dec 9).** The EI baseline books rendered as the beige
+  "unsorted" scan because `emotional-intelligence` was not a registered topic: no emoji, no art,
+  and the art fallback pointed at `unsorted.webp`. Now EI is a shelf topic (`SHELF_TOPICS` in
+  `lib/library.ts`, kept out of the classifier list), topics without bundled art show their cloth
+  with their emoji, and feeling-bucketed unsorted texts show their feeling's cloth. Verdict:
+  fixed in code, [~] pending a visual pass in a browser.
+

@@ -2,10 +2,13 @@
 
 import { memo, useEffect, useState } from "react";
 import { paintedUrl } from "@/lib/covers";
-import { topicMeta, iconSrc, lookOf, TOPIC, topicArtSrc, type Book, type Look, type TagKey, type TopicKey } from "@/lib/library";
+import { topicMeta, iconSrc, lookOf, hasTopicArt, emotionLabel, EMOTION_CLOTH, TOPIC, topicArtSrc, type Book, type EmotionKey, type Look, type TagKey, type Topic, type TopicKey } from "@/lib/library";
 
 /** One of the library's own emoji: a small clay figure for a topic or a tag. */
 export function Glyph({ k, size = 18, className = "" }: { k: TopicKey | TagKey; size?: number; className?: string }) {
+  // A topic with no clay figure of its own shows its emoji (the feelings, the EI baseline).
+  const emoji = TOPIC[k]?.emoji;
+  if (emoji) return <span aria-hidden className={`glyph glyph-emoji ${className}`} style={{ width: size, height: size, fontSize: size * 0.82 }}>{emoji}</span>;
   // eslint-disable-next-line @next/next/no-img-element
   return <img src={iconSrc(k)} alt="" width={size} height={size} draggable={false} decoding="async" className={`glyph ${className}`} />;
 }
@@ -65,6 +68,29 @@ export const Spine = memo(function Spine({ book, look = lookOf(book) }: { book: 
 });
 
 /**
+ * A topic's own plate when it has no bundled picture: its cloth, with its emoji
+ * (or initial) set in the middle. Replaces the beige "unsorted" art that used to
+ * stand in for every topic without one.
+ */
+export function TopicCloth({ topic, reveal = false }: { topic: string; reveal?: boolean }) {
+  const t = topicMeta(topic);
+  return <Cloth shades={t.shades} mark={t.emoji ?? t.name.charAt(0)} reveal={reveal} />;
+}
+
+/** An unsorted text with a feeling wears that feeling's cloth, the same colour as its spine. */
+function FeelingCloth({ emotion, reveal = false }: { emotion: EmotionKey; reveal?: boolean }) {
+  return <Cloth shades={EMOTION_CLOTH[emotion]} mark={emotionLabel(emotion).charAt(0)} reveal={reveal} />;
+}
+
+function Cloth({ shades, mark, reveal }: { shades: Topic["shades"]; mark: string; reveal: boolean }) {
+  return (
+    <span aria-hidden className={`plate-cloth ${reveal ? "is-revealing" : ""}`} style={{ background: shades[0], color: shades[3] }}>
+      <span className="plate-mark">{mark}</span>
+    </span>
+  );
+}
+
+/**
  * The picture on a cover, best first: a painted cover (bundled, or painted for
  * this text), then the page's own picture printed in the topic's ink, then the
  * topic's plate.
@@ -96,6 +122,8 @@ export function Plate({ book, reveal = false }: { book: Book; reveal?: boolean }
     );
   }
   // eslint-disable-next-line @next/next/no-img-element
+  if (book.topic === "unsorted" && book.emotion) return <FeelingCloth emotion={book.emotion} reveal={reveal} />;
+  if (!hasTopicArt(book.topic)) return <TopicCloth topic={book.topic} reveal={reveal} />;
   return <img src={topicArtSrc(book.topic)} alt="" decoding="async" draggable={false} className={cls} />;
 }
 
