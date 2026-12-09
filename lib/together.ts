@@ -208,10 +208,13 @@ export async function completeJSON<T>(req: {
   thinking?: boolean;
   /** Provider stop sequences: a second line of defence for transcript leaks. */
   stop?: string[];
+  /** Streams the call and logs time-to-first-content vs total under this label (latency work). */
+  timing?: string;
 }): Promise<{ ok: true; data: T; usage: Usage } | { ok: false; error: string }> {
   const model: ModelEntry = MODELS[req.model];
   const apiKey = req.apiKey?.trim() || process.env.TOGETHER_API_KEY;
   if (!apiKey) return { ok: false, error: "No Together API key. Set TOGETHER_API_KEY, or add your own key." };
+  if (req.timing) return completeJSONStreamed<T>({ ...req, timing: req.timing }, apiKey, model);
 
   let res: Response;
   try {
@@ -249,4 +252,99 @@ export async function completeJSON<T>(req: {
   } catch {
     return { ok: false, error: "The model returned something that was not valid JSON. Try again." };
   }
+}
+
+/**
+ * The streamed JSON completion. Same contract as completeJSON, but it records
+ * when the first content token arrives (TTFT) separately from the total, so a
+ * slow writer shows whether the wait is the model starting or the model talking.
+ */
+async function completeJSONStreamed<T>(
+  req: { messages: ChatMessage[]; model: ModelKey; maxTokens?: number; signal?: AbortSignal; thinking?: boolean; stop?: string[]; timing: string },
+  apiKey: string,
+  model: ModelEntry,
+): Promise<{ ok: true; data: T; usage: Usage } | { ok: false; error: string }> {
+  const started = Date.now();
+  let firstContentMs: number | null = null;
+  let firstReasoningMs: number | null = null;
+  let content = "";
+  let usage: Chunk["usage"];
+  const log = (extra: Record<string, unknown>) =>
+    console.info("writer timing", JSON.stringify({ label: req.timing, model: model.id, totalMs: Date.now() - started, ttftMs: firstContentMs, reasoningFirstMs: firstReasoningMs, contentChars: content.length, ...extra }));
+
+  let res: Response;
+  try {
+    res = await fetch(TOGETHER_URL, {
+      method: "POST",
+      signal: req.signal,
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}`, "User-Agent": APP_UA },
+      body: JSON.stringify({
+        model: model.id,
+        stream: true,
+        stream_options: { include_usage: true },
+        temperature: 0.3,
+        max_tokens: req.maxTokens ?? 1400,
+        chat_template_kwargs: { enable_thinking: Boolean(req.thinking) },
+        // GLM ignores enable_thinking alone (see streamChat). Without this the writer
+        // spends its whole max_tokens budget reasoning and returns no content.
+        reasoning_effort: "low",
+        response_format: { type: "json_object" },
+        ...(req.stop?.length ? { stop: req.stop } : {}),
+        messages: req.messages,
+      }),
+    });
+  } catch (e) {
+    log({ failed: "connect", aborted: Boolean(req.signal?.aborted) });
+    return { ok: false, error: req.signal?.aborted ? "The writer timed out." : `Could not reach Together: ${String(e)}` };
+  }
+  if (!res.ok || !res.body) {
+    const body = await res.text().catch(() => "");
+    log({ failed: `http ${res.status}` });
+    return { ok: false, error: errorMessage(res.status, body) };
+  }
+
+  const reader = res.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const frames = buffer.split("\n\n");
+      buffer = frames.pop() ?? "";
+      for (const frame of frames) {
+        const line = frame.trim();
+        if (!line.startsWith("data:")) continue;
+        const payload = line.slice(5).trim();
+        if (payload === "[DONE]") continue;
+        let chunk: Chunk;
+        try { chunk = JSON.parse(payload); } catch { continue; }
+        const delta = chunk.choices?.[0]?.delta;
+        if (delta?.reasoning_content && firstReasoningMs === null) firstReasoningMs = Date.now() - started;
+        const text = contentText(delta?.content);
+        if (text) {
+          if (firstContentMs === null) firstContentMs = Date.now() - started;
+          content += text;
+        }
+        if (chunk.usage) usage = chunk.usage;
+      }
+    }
+  } catch (e) {
+    const aborted = Boolean(req.signal?.aborted);
+    log({ failed: aborted ? "timeout" : "stream", aborted, error: String(e).slice(0, 120) });
+    return { ok: false, error: aborted ? "The writer timed out." : `Could not read Together's stream: ${String(e)}` };
+  }
+  log({ failed: null });
+
+  let data: T;
+  try {
+    data = extractJSONObject(content) as T;
+  } catch {
+    return { ok: false, error: "The model returned something that was not valid JSON. Try again." };
+  }
+  const pt = usage?.prompt_tokens ?? 0;
+  const cached = usage?.prompt_tokens_details?.cached_tokens ?? 0;
+  const ct = usage?.completion_tokens ?? 0;
+  return { ok: true, data, usage: { promptTokens: pt, cachedTokens: cached, completionTokens: ct, costUsd: costFor(req.model, pt, cached, ct) } };
 }

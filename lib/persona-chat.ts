@@ -25,6 +25,9 @@ const DEFAULT_MAX_EVIDENCE_SOURCES = 8;
 // Persona replies are intentionally short; keeping the completion ceiling tight
 // prevents long-tail writer generations from dominating cited-search latency.
 const DEFAULT_WRITER_MAX_TOKENS = 360;
+// Per attempt. Was 45s, which tripled a slow writer into three aborts. The
+// writer answers in ~2-6s once it stops reasoning; 60s only catches a real stall.
+const WRITER_ATTEMPT_TIMEOUT_MS = 60000;
 
 function contextBudgetTokens(): number {
   const configured = Number(process.env.PERSONA_CONTEXT_BUDGET_TOKENS);
@@ -328,8 +331,8 @@ export async function personaChat(userId: string, q: string) {
   const maxTokens = writerMaxTokens();
   for (let attempt = 0; attempt < 3; attempt++) {
     const result = await completeJSON<{ answer: string; references: number[] }>({
-      model: DEFAULT_MODEL, maxTokens, signal: AbortSignal.timeout(45000),
-      stop: STOP_SEQUENCES,
+      model: DEFAULT_MODEL, maxTokens, signal: AbortSignal.timeout(WRITER_ATTEMPT_TIMEOUT_MS),
+      stop: STOP_SEQUENCES, timing: `persona-writer#${attempt + 1} ${userId}`,
       messages: [{ role: "system", content: system }, ...conversation.slice(-6), { role: "user", content: JSON.stringify({
         message: q, evidence: sources.map(s => ({ number: s.number, title: s.title, text: s.snippet })),
         ...(attempt ? { revision: attempt === 1 ? "More human: never name sources, weave the fact into your own speech, and end with something that keeps the conversation going — a question or a tease. Keep [n] markers on claims." : "Shorter and in character. One [n] marker minimum, no source names, no reports." } : {}),
@@ -345,7 +348,7 @@ export async function personaChat(userId: string, q: string) {
     if (invalid) continue;
     const next = [...conversation, { role: "user" as const, content: q }, { role: "assistant" as const, content: answer, sources: sources.filter(s => used.includes(s.number)) }];
     await savePersonaConversation(userId, next);
-    console.info("persona-chat timing", JSON.stringify({ persona: userId, writerMs: Date.now() - writerStarted, sourceCount: sources.length }));
+    console.info("persona-chat timing", JSON.stringify({ persona: userId, writerMs: Date.now() - writerStarted, sourceCount: sources.length, attempts: attempt + 1, systemChars: system.length, evidenceChars: sources.reduce((a, s) => a + s.snippet.length, 0) }));
     return Response.json({ answer, turns: next, sources: sources.filter(s => used.includes(s.number)) },
       { headers: { "Cache-Control": "no-store" } });
   }
