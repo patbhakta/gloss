@@ -11,11 +11,11 @@ run must end with a commit or a one-line why-not.
    glyph / spine emoji / painted cover (code exists: Glyph, spine-emoji, lookOf).
    Investigate why EI books render as plain beige scan thumbnails and fix so the
    shelf looks like the designed bookshelf (distinct colors per topic/emotion).
-   STATUS [~] (Dec 9): root cause found — "emotional-intelligence" was not a registered
-   topic, so its 12 books fell back to the unsorted beige plate and had no spine emoji. Fixed:
-   EI registered as a shelf topic (spine 🎙️, cloth), topics without bundled art wear their
-   cloth, feeling-bucketed unsorted texts wear their feeling's cloth. Live: build + restart OK,
-   new CSS served; visual confirmation on the shelf still needs a browser pass (none in this session).
+   STATUS [x] (Dec 9): root cause was "emotional-intelligence" not being a registered topic
+   (no emoji, fell back to the beige unsorted scan). Fixed in b83b60d. Verified in headless
+   Chromium on the live /library as Pat: 12 spines in teal with 🎙️, chip "Emotional intelligence 12",
+   no beige plates (screenshot /root/pw-shots/library-pat.png).
+
 2. EMOTION SORT/COLOR end-to-end: chips filter, Arrange-by-Color uses dominant
    emotion, feeling buckets work for books AND scenes on all limbics.
    STATUS [x] (Dec 9): live /api/sync for Chandler (1640 live rows) — 1640/1640 have a
@@ -60,8 +60,8 @@ run must end with a commit or a one-line why-not.
   "unsorted" scan because `emotional-intelligence` was not a registered topic: no emoji, no art,
   and the art fallback pointed at `unsorted.webp`. Now EI is a shelf topic (`SHELF_TOPICS` in
   `lib/library.ts`, kept out of the classifier list), topics without bundled art show their cloth
-  with their emoji, and feeling-bucketed unsorted texts show their feeling's cloth. Verdict:
-  fixed in code, [~] pending a visual pass in a browser.
+  with their emoji, and feeling-bucketed unsorted texts show their feeling's cloth. Verdict [x]:
+  confirmed in headless Chromium on the live shelf (Pat: 12 teal spines with 🎙️, EI chip, no beige).
 - **2. Emotion sort/colour end-to-end (Dec 9).** Verified against the live sync API for Chandler
   and the DB for all seven limbics: every live text (books and scenes) has a dominant feeling,
   so the feeling buckets, lane chips and Color arrangement all read the same data. No code change;
