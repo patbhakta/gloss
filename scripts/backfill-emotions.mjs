@@ -173,16 +173,36 @@ function openingOf(doc) {
   return words.join(" ");
 }
 
-const SYSTEM = `You label the emotional feel of texts on a reader's bookshelf.
+// Prompt v2. v1 labelled nearly every sitcom banter scene "playful" (7,500+ rows). v2 adds a
+// stakes-first step and says that comedy almost always has a feeling underneath it.
+const SYSTEM = `You label the dominant emotional feel of an opening excerpt from a text on a reader's bookshelf (a scene, chapter, story, or article). The excerpt may stop mid-scene; judge from what it shows.
 
-Choose one or two emotions from this exact list, and nothing else:
+Use only these words, and one or two of them at most:
 ${VOCAB.join(", ")}.
 
-Choose the strongest feeling the text carries (its tone, the moment, the people in it), not its subject matter. A sitcom scene that is warm and teasing is "playful" or "tender"; a tense standoff is "anxious".
+How to decide:
+1. First name the stake: who is affected, and what they feel, fear, want, or lose. Ignore subject matter and genre. That feeling is the label.
+2. "playful" is the minority label. Use it only when the passage is light comedy with no real feeling underneath: nobody is embarrassed, worried, hurt, in love, or opening up, and the jokes are the entire point. Most comedy has something underneath. Affection between friends, a small embarrassment, a worry, a sting, a flicker of attraction: label that feeling instead. Teasing that sits on top of a fight, a secret, a confession, or a romance is not playful.
+3. Prefer the most specific emotion that fits. Use the broad ones (joyful, peaceful, reflective) only when no specific one does.
+4. "anxious" is for dread or worry about something still coming: a threat, a looming confrontation, bad news expected, a secret about to be exposed, a stake that could go wrong. It is NOT for a character who stammers, fluster, or talks too fast in a funny scene; that is playful (or whatever feeling the scene is really about). Embarrassment counts as anxious only when it carries real social cost.
+5. Map the scene's real stakes to the feeling:
+   - open conflict, a fight, a rivalry, a standoff: angry
+   - dread, worry, fear, a secret about to come out, waiting on bad news: anxious
+   - real social cost, shame, being exposed in front of people who matter: anxious
+   - grief, loss, disappointment, someone hurt or let down: sad
+   - romance, attraction, affection, or a tender moment, even when the characters joke about it: tender
+   - sincerity under the jokes (someone opens up, admits something real): tender, or sad if it hurts
+   - isolation, feeling unseen: lonely
+   - remembering the past fondly: nostalgic; looking back with mixed feeling: bittersweet
+   - a turn toward something better, hope, a plan that might work: hopeful
+   - delight or celebration that is not a joke: joyful
+   - calm, rest, contentment, ease: peaceful
+   - wonder, a question, discovery: curious
+   - drive, ideas, a sense of possibility: inspired
+   - quiet thought, meditation, self-examination: reflective
+6. Give two emotions only when the passage is genuinely mixed and both are central. Otherwise give one.
 
-Then one short line, under 15 words, saying why.
-
-Reply with JSON only: {"emotions": ["..."], "why": "..."}`;
+Reply with JSON only, keys in this order: {"stake": "who feels or risks what, under 12 words", "emotions": ["..."], "why": "one line under 15 words naming the feeling and what in the passage carries it"}`;
 
 function parseLabel(content) {
   const s = String(content ?? "").trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
