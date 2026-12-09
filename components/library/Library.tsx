@@ -2,7 +2,7 @@
 
 import { useUser } from "@clerk/nextjs";
 import { startTransition, useCallback, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
-import { ChevronLeft, ChevronRight, LayoutGrid, Library as LibraryIcon, Search, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, LayoutGrid, Library as LibraryIcon, Search, Sunrise, X } from "lucide-react";
 import { TopBar } from "@/components/ui/TopBar";
 import { readingMinutes, tidyTitle, wordCount } from "@/lib/article";
 import { forgetCover, paintAll } from "@/lib/covers";
@@ -19,6 +19,7 @@ import { Arrivals, type Wave } from "./Arrivals";
 import { Glyph } from "./Book";
 import { BookOpen, type Origin } from "./BookOpen";
 import { Shelf } from "./Shelf";
+import { Today, useReviewDeck } from "./Today";
 import { VaultChat } from "./VaultChat";
 import { Starter } from "./Starter";
 import { TopicGrid, TopicPage } from "./Topics";
@@ -56,6 +57,8 @@ export function Library() {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<{ id: string; origin: Origin } | null>(null);
   const [adding, setAdding] = useState<AddTab | null>(null);
+  const [today, setToday] = useState(false);
+  const { deck: todayDeck } = useReviewDeck();
   const [asking, setAsking] = useState<string | null>(null);
   const [fresh, setFresh] = useState<Set<string>>(() => new Set());
   // The kinda layer: vector-closest texts for a query nothing on the shelf matches.
@@ -397,7 +400,19 @@ function editsWithin(a: string, b: string, budget: number): boolean {
                   )}
                 </p>
               </div>
-              <AddButton onClick={() => setAdding("agent")} />
+              <div className="flex flex-wrap items-center gap-3">
+                {hydrated && todayDeck.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setToday(true)}
+                    className="inline-flex h-10 items-center gap-2 rounded-full border border-rule-strong bg-raised px-4 text-[13.5px] font-medium text-ink shadow-[0_1px_0_rgb(0_0_0/0.03),0_6px_18px_-10px_rgb(0_0_0/0.22)] transition-transform active:scale-[0.98]"
+                  >
+                    <Sunrise size={16} strokeWidth={1.8} aria-hidden />
+                    Today <span className="tabular-nums text-ink-3">· {todayDeck.length}</span>
+                  </button>
+                )}
+                <AddButton onClick={() => setAdding("agent")} />
+              </div>
             </div>
             {fromAgent.length > 0 && (
               <button type="button" className="lib-news" onClick={() => (setTag("agent"), setOnly(null), go({ view: "shelf" }))}>
@@ -533,6 +548,8 @@ function editsWithin(a: string, b: string, budget: number): boolean {
           }}
         />
       )}
+
+      {today && <Today onClose={() => setToday(false)} />}
 
       {wave && (
         <Arrivals
